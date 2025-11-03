@@ -1,0 +1,310 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+/**
+ * Part A: Demonstrates Autoboxing, Unboxing, and String Parsing.
+ * Calculates the sum of a list of integers entered as strings.
+ */
+public class AutoboxingSumCalculator {
+
+    public static void main(String[] args) {
+        System.out.println("--- Sum Calculator using Autoboxing/Unboxing ---");
+
+        // 1. Setup collection to hold Integer objects
+        // We use ArrayList<Integer>, which automatically boxes primitive 'int' values
+        // into 'Integer' objects when adding them.
+        ArrayList<Integer> integerList = new ArrayList<>();
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println("Enter multiple integers, one per line. Type 'done' to finish.");
+
+        while (true) {
+            System.out.print("> ");
+            String input = scanner.nextLine();
+
+            if (input.equalsIgnoreCase("done")) {
+                break;
+            }
+
+            try {
+                // 2. String Parsing: Convert string input to primitive 'int'
+                int primitiveValue = Integer.parseInt(input.trim());
+                
+                // 3. Autoboxing: The primitive 'int' is automatically wrapped into an 
+                //    'Integer' object when added to the ArrayList<Integer>.
+                integerList.add(primitiveValue); 
+                System.out.println("Added: " + primitiveValue + " (Autoboxed)");
+
+            } catch (NumberFormatException e) {
+                System.err.println("Invalid input: '" + input + "' is not a valid integer. Please try again.");
+            }
+        }
+        
+        // 4. Calculate the total sum using Unboxing
+        long totalSum = 0;
+        
+        System.out.println("\nCalculating sum of " + integerList.size() + " numbers...");
+        
+        // Enhanced for-loop (for-each loop)
+        for (Integer integerObject : integerList) {
+            // Unboxing: The Integer object 'integerObject' is automatically converted 
+            // back to its primitive 'int' value before being added to 'totalSum'.
+            totalSum += integerObject; 
+        }
+
+        System.out.println("\nList of Integers: " + integerList);
+        System.out.println("Total Sum (using Unboxing): " + totalSum);
+
+        scanner.close();
+    }
+}
+
+
+import java.io.Serializable;
+
+/**
+ * Part B: The Student class implements the Serializable interface.
+ * This makes its objects eligible to be converted into a stream of bytes
+ * for storage (serialization).
+ */
+public class Student implements Serializable {
+
+    // Recommended: Use a serialVersionUID for version control
+    private static final long serialVersionUID = 1L; 
+
+    private int studentID;
+    private String name;
+    // Note: transient keyword can be used if a field should NOT be serialized.
+    private double grade; 
+
+    // Constructor
+    public Student(int studentID, String name, double grade) {
+        this.studentID = studentID;
+        this.name = name;
+        this.grade = grade;
+    }
+
+    // Getter methods (useful for accessing data after deserialization)
+    public int getStudentID() { return studentID; }
+    public String getName() { return name; }
+    public double getGrade() { return grade; }
+
+    @Override
+    public String toString() {
+        return "Student [ID=" + studentID + ", Name='" + name + "', Grade=" + grade + "]";
+    }
+}
+
+
+
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+
+/**
+ * Part B: Demonstrates Serialization and Deserialization of the Student object.
+ * Saves the object state to a file and retrieves it.
+ */
+public class SerializationDemo {
+
+    private static final String FILE_NAME = "student_data.ser";
+
+    public static void main(String[] args) {
+        
+        // 1. Create an object to serialize
+        Student originalStudent = new Student(101, "Alice Johnson", 92.5);
+        System.out.println("Original Object: " + originalStudent);
+        System.out.println("----------------------------------------");
+        
+        // --- Serialization (Writing object to file) ---
+        try (FileOutputStream fileOut = new FileOutputStream(FILE_NAME);
+             ObjectOutputStream out = new ObjectOutputStream(fileOut)) {
+            
+            // Write the entire Student object to the file
+            out.writeObject(originalStudent);
+            
+            System.out.println("SUCCESS: Student object has been serialized (saved) to " + FILE_NAME);
+            
+        } catch (IOException i) {
+            System.err.println("ERROR during Serialization: " + i.getMessage());
+        }
+
+        System.out.println("----------------------------------------");
+        
+        // --- Deserialization (Reading object from file) ---
+        Student deserializedStudent = null;
+        
+        try (FileInputStream fileIn = new FileInputStream(FILE_NAME);
+             ObjectInputStream in = new ObjectInputStream(fileIn)) {
+            
+            // Read the object from the file and cast it back to a Student object
+            // This reconstructs the object state.
+            deserializedStudent = (Student) in.readObject();
+            
+            System.out.println("SUCCESS: Student object has been deserialized (loaded) from " + FILE_NAME);
+            System.out.println("Deserialized Object: " + deserializedStudent);
+            
+            // Verify data integrity
+            System.out.println("Verification:");
+            System.out.println("   ID: " + deserializedStudent.getStudentID());
+            System.out.println("   Name: " + deserializedStudent.getName());
+            
+        } catch (IOException i) {
+            System.err.println("ERROR during Deserialization (File I/O): " + i.getMessage());
+        } catch (ClassNotFoundException c) {
+            System.err.println("ERROR: Student class not found. " + c.getMessage());
+        }
+    }
+}
+
+
+
+import java.io.*;
+import java.util.Scanner;
+
+/**
+ * Part C: Menu-Based Employee Management System using standard text File Handling.
+ * Employee data is stored line-by-line in a plain text file.
+ */
+public class EmployeeManagement {
+
+    private static final String DATA_FILE = "employee_records.txt";
+    private static final String SEPARATOR = ","; // Simple CSV format
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        int choice;
+
+        // Initialize file if it doesn't exist
+        initializeFile();
+
+        System.out.println("--- Employee Management System ---");
+
+        do {
+            displayMenu();
+            System.out.print("Enter your choice: ");
+            
+            try {
+                choice = Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                choice = -1; // Invalid choice
+            }
+
+            switch (choice) {
+                case 1:
+                    addEmployee(scanner);
+                    break;
+                case 2:
+                    displayAllEmployees();
+                    break;
+                case 3:
+                    System.out.println("Exiting application. Goodbye!");
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please enter a number between 1 and 3.");
+            }
+            System.out.println(); // Add a blank line for readability
+        } while (choice != 3);
+
+        scanner.close();
+    }
+
+    private static void initializeFile() {
+        File file = new File(DATA_FILE);
+        if (!file.exists()) {
+            try {
+                file.createNewFile();
+                System.out.println("Created new data file: " + DATA_FILE);
+            } catch (IOException e) {
+                System.err.println("ERROR: Could not create data file. " + e.getMessage());
+            }
+        }
+    }
+
+    private static void displayMenu() {
+        System.out.println("\n--- Menu ---");
+        System.out.println("1. Add an Employee");
+        System.out.println("2. Display All Employees");
+        System.out.println("3. Exit the Application");
+        System.out.println("------------");
+    }
+
+    /**
+     * Prompts for employee details and saves them as a formatted text line to the file.
+     * Uses FileWriter and BufferedWriter for efficient writing and appending.
+     * @param scanner The Scanner object for user input.
+     */
+    private static void addEmployee(Scanner scanner) {
+        System.out.println("\n--- Add New Employee ---");
+        System.out.print("Enter Name: ");
+        String name = scanner.nextLine();
+        System.out.print("Enter ID: ");
+        String id = scanner.nextLine();
+        System.out.print("Enter Designation: ");
+        String designation = scanner.nextLine();
+        System.out.print("Enter Salary: ");
+        String salary = scanner.nextLine();
+
+        // Data format: Name,ID,Designation,Salary
+        String employeeRecord = name + SEPARATOR + id + SEPARATOR + designation + SEPARATOR + salary;
+
+        // Use try-with-resources to ensure resources are closed automatically
+        // 'true' in FileWriter constructor enables append mode
+        try (FileWriter fw = new FileWriter(DATA_FILE, true);
+             BufferedWriter bw = new new BufferedWriter(fw)) {
+            
+            bw.write(employeeRecord);
+            bw.newLine(); // Add a newline character
+            System.out.println("SUCCESS: Employee record added to the file.");
+            
+        } catch (IOException e) {
+            System.err.println("ERROR writing to file: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Reads all employee records from the file and displays them.
+     * Uses FileReader and BufferedReader for efficient line-by-line reading.
+     */
+    private static void displayAllEmployees() {
+        System.out.println("\n--- All Employee Records ---");
+        boolean foundRecords = false;
+
+        // Use try-with-resources to ensure resources are closed automatically
+        try (FileReader fr = new FileReader(DATA_FILE);
+             BufferedReader br = new BufferedReader(fr)) {
+            
+            String line;
+            int count = 1;
+            
+            // Read lines until the end of the file (line is null)
+            while ((line = br.readLine()) != null) {
+                if (line.trim().isEmpty()) continue; // Skip empty lines
+
+                foundRecords = true;
+                // Split the line by the separator (CSV parsing)
+                String[] parts = line.split(SEPARATOR);
+
+                if (parts.length == 4) {
+                    System.out.printf("%d. Name: %-15s | ID: %-5s | Desig: %-15s | Salary: %s\n", 
+                                      count++, parts[0], parts[1], parts[2], parts[3]);
+                } else {
+                    System.out.println("Corrupted record found: " + line);
+                }
+            }
+            
+            if (!foundRecords) {
+                System.out.println("No employee records found in the file.");
+            }
+            
+        } catch (FileNotFoundException e) {
+            System.err.println("ERROR: The data file (" + DATA_FILE + ") was not found.");
+        } catch (IOException e) {
+            System.err.println("ERROR reading from file: " + e.getMessage());
+        }
+        System.out.println("----------------------------");
+    }
+}
+
